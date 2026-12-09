@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BG Studio v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2236;--ink2:#2a3350;--paper:#f4f7fb;--card:#fff;--line:#d9e0ec;--teal:#0e9aa7;--sun:#ffb703;--text:#1b2236;--muted:#667189;--err:#c0392b}
+@media (prefers-color-scheme:dark){:root{--paper:#12172a;--card:#1b2236;--line:#2e3958;--text:#eaf0ff;--muted:#93a0bf;--ink:#0c1020}}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{overflow-x:hidden;max-width:100%}
+body{font-family:"Noto Sans Telugu","Baloo 2",system-ui,sans-serif;background:var(--paper);color:var(--text);line-height:1.5}
+.app{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#eaf0ff;padding:20px 18px 40px;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+h1{font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1.1}
+.sub{color:#9fb0d6;font-size:13px;margin:4px 0 14px}
+.lock{background:var(--ink2);border:1px dashed var(--sun);border-radius:10px;padding:8px 12px;font-size:12.5px;color:#ffe29a}
+label.t{display:block;font-weight:600;font-size:13px;margin:16px 0 6px;color:#c9d6f5}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--ink2);color:#fff;border:1px solid #3a4770;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+textarea{min-height:100px;resize:vertical}
+:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--ink2);color:#dbe5ff;border:1px solid #3a4770;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sun);color:#1b2236;border-color:var(--sun);font-weight:600}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chk{display:flex;gap:8px;font-size:13px;color:#c9d6f5;margin-top:10px;cursor:pointer;align-items:flex-start}
+.chk input{margin-top:4px;accent-color:var(--sun)}
+.btn2{margin-top:8px;background:transparent;border:1px solid #3a4770;color:#dbe5ff;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;width:100%}
+.go{width:100%;margin-top:18px;background:var(--teal);color:#fff;border:0;border-radius:12px;padding:14px;font:700 17px "Baloo 2",sans-serif;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.small{font-size:12px;color:#8fa0c8;margin-top:6px}
+details{margin-top:18px;border-top:1px solid #3a4770;padding-top:12px}summary{cursor:pointer;font-size:13px;color:#c9d6f5}
+main{padding:22px 24px 60px;width:100%}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{font-family:"Baloo 2",sans-serif;font-size:22px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pic{position:relative;background:var(--line);width:100%}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.pic.load{background:linear-gradient(100deg,var(--line) 30%,var(--paper) 50%,var(--line) 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.pic.load{animation:none}}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:12px}
+.ph.e{color:var(--err)}
+.meta{padding:10px 12px}
+.meta p{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button:disabled{opacity:.45;cursor:not-allowed}
+.acts button{flex:1;min-width:70px;background:var(--paper);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+.acts .pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.net{display:none;background:#fff3cd;color:#5a4300;border:1px solid #ffd966;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+.net b{display:block;margin-bottom:4px}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:60px 20px;text-align:center;color:var(--muted)}
+#lb{position:fixed;inset:0;background:rgba(5,8,18,.92);display:none;place-items:center;z-index:50;padding:16px}
+#lb.on{display:grid}#lb img{max-width:100%;max-height:100%;border-radius:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;display:none;z-index:60}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;padding:18px 14px 30px}main{padding:18px 14px 60px}.acts button{min-width:calc(50% - 6px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>BG Studio v2</h1>
+  <p class="sub">తెలుగు లేదా English లో సీన్ రాయండి</p>
+  <div class="lock">🔒 Style locked: 2D cartoon story-channel background (Indian toon YouTube look). అన్ని ఇమేజెస్ ఇదే స్టైల్‌లో వస్తాయి.</div>
+
+  <label class="t" for="prompt">Scene / సీన్</label>
+  <textarea id="prompt" placeholder="ఉదా: గ్రామంలో వేప చెట్టు కింద మట్టి రోడ్డు, సాయంత్రం"></textarea>
+  <div class="row">
+    <button class="btn2" id="enh" type="button">✨ Enhance prompt</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="auto" checked><span>Auto-enhance before generating (free)</span></label>
+
+  <label class="t">Time / లైటింగ్</label><div class="chips" id="lights"></div>
+  <label class="t">Size</label><div class="chips" id="sizes"></div>
+
+  <div class="row">
+    <div><label class="t" for="count">Images</label><select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+    <div><label class="t" for="seed">Seed</label><input type="text" id="seed" inputmode="numeric" placeholder="random"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="empty" checked><span>No characters / no text (animation ready)</span></label>
+  <label class="chk"><input type="checkbox" id="depth" checked><span>Layered for parallax (foreground, mid, sky)</span></label>
+
+  <button class="go" id="go">Generate backgrounds</button>
+  <p class="small" id="status"></p>
+
+  <details>
+    <summary>Image engine settings (ఇమేజ్ రాకపోతే ఇక్కడ చూడండి)</summary>
+    <label class="t" for="prov">Engine</label>
+    <select id="prov">
+      <option value="auto">Auto (Pollinations → AI Horde)</option>
+      <option value="poll">Pollinations (fast)</option>
+      <option value="horde">AI Horde (free, slow queue)</option>
+      <option value="hf">Hugging Face FLUX (free token)</option>
+      <option value="custom">Custom URL</option>
+    </select>
+    <label class="t" for="key">Pollinations / Hugging Face key (optional)</label>
+    <input type="password" id="key" placeholder="paste key here">
+    <label class="t" for="custom">Custom URL template</label>
+    <input type="text" id="custom" placeholder="https://.../{prompt}?w={w}&h={h}&seed={seed}">
+    <label class="t" for="stylebox">Locked style text (edit to change the look for all images)</label>
+    <textarea id="stylebox"></textarea>
+    <p class="small">Keys stay in your browser only.</p>
+  </details>
+</aside>
+
+<main>
+  <div class="net" id="net"><b>⚠ ఇంటర్నెట్ బ్లాక్ అయింది / Internet blocked</b>ఈ పేజీ Claude యాప్ ప్రివ్యూలో తెరిచి ఉంది, అందుకే ఇమేజ్ రాదు. ఫైల్‌ని Download చేసి <b style="display:inline">Chrome</b> లో తెరవండి (లేదా Netlify / GitHub Pages లో అప్‌లోడ్ చేయండి).</div>
+  <div class="bar"><h2>Your backgrounds</h2><button class="ghost" id="clear">Clear</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="es">ఎడమవైపు సీన్ రాసి Generate నొక్కండి.</div>
+</main>
+</div>
+<div id="lb"><img alt=""></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const STYLE_DEFAULT="2D cartoon animation background for an Indian kids YouTube story channel, flat vector illustration, bright saturated colors, smooth soft gradient sky with simple fluffy clouds, clean thin dark outlines, simple hand painted shapes, 2D side view scenery, no photo, no realistic textures, no 3D render";
+const LIGHTS={Auto:"",Day:"bright sunny day, blue sky",Sunset:"golden sunset, orange and pink sky",Night:"night, big moon, stars, deep blue sky",Rain:"rainy weather, grey clouds, wet ground",Morning:"early morning, soft sunrise, light mist"};
+const SIZES={"16:9 YouTube":[1280,720,1024,576],"9:16 Shorts":[720,1280,576,1024],"1:1":[1024,1024,768,768]};
+let light="Auto",size="16:9 YouTube";
+
+// Telugu fallback dictionary (used if online translation fails)
+const TE={"గ్రామం":"village","ఊరు":"village","ఇల్లు":"house","ఇంటి":"house","అడవి":"forest","రాత్రి":"night","పగలు":"daytime","సాయంత్రం":"evening sunset","ఉదయం":"morning","చెట్టు":"tree","వేప":"neem","మామిడి":"mango","కొబ్బరి":"coconut","నది":"river","చెరువు":"pond","గుడి":"temple","పొలం":"farm field","పాఠశాల":"school","స్కూల్":"school","నగరం":"city","రోడ్డు":"road","మట్టి":"mud","భవనం":"building","సముద్రం":"sea","బీచ్":"beach","పర్వతం":"mountain","కొండ":"hill","వర్షం":"rain","బావి":"well","ఆకాశం":"sky","చంద్రుడు":"moon","స్మశానం":"graveyard","పాడుబడ్డ":"abandoned haunted","రాజభవనం":"palace","కోట":"fort","గది":"room","వంటగది":"kitchen","తోట":"garden","మార్కెట్":"market","బస్":"bus stop","రైల్వే":"railway station","పొగమంచు":"fog","పండుగ":"festival","కింద":"under","పక్కన":"beside","పెద్ద":"big","చిన్న":"small","పాత":"old"};
+function teFallback(t){let o=t;Object.keys(TE).sort((a,b)=>b.length-a.length).forEach(k=>{o=o.split(k).join(" "+TE[k]+" ")});return o.replace(/[^\x00-\x7F]+/g," ").replace(/\s+/g," ").trim()}
+
+// Local (always-works) enhancer
+const BOOST=[
+ [/village|farm|field|hut/i,"mud houses with tiled roofs, coconut and neem trees, dirt path, haystacks, bullock cart"],
+ [/forest|jungle|tree/i,"tall layered trees, bushes, fallen leaves, light rays through leaves, winding trail"],
+ [/haunt|abandon|ghost|grave|horror|spooky/i,"crooked bare trees, thick fog, cracked walls, eerie glowing moon, dark moody blue and purple palette"],
+ [/house|room|kitchen|interior|bed/i,"wooden furniture, window with curtains, wall decor, floor rug, warm indoor lighting"],
+ [/city|street|market|road|building/i,"shops with signboards without text, buildings in layers, footpath, street lamps, electric poles"],
+ [/temple|palace|fort/i,"carved stone pillars, steps, decorative arches, flags, courtyard"],
+ [/river|pond|sea|beach|lake/i,"calm water with ripples, reeds, rocks on the shore, reflections"],
+ [/mountain|hill/i,"layered hills fading into the distance, rocky slopes, small trees"],
+ [/school|class/i,"school building, playground, boundary wall, trees, benches"]
+];
+function enhanceLocal(en){
+  let add=[];BOOST.forEach(([r,t])=>{if(r.test(en))add.push(t)});
+  add.push("rich detail, balanced composition, wide horizontal scenery, clear open ground for characters, high quality");
+  return (en.replace(/[.,\s]+$/,"")+", "+add.slice(0,2).join(", ")+", "+add[add.length-1]).replace(/(, [^,]+)\1/g,"$1");
+}
+async function ai(text,system,ms=15000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(text)+"?system="+encodeURIComponent(system),{signal:c.signal});
+    const o=(await r.text()).trim();if(r.ok&&o&&o.length<700&&!/^\s*[{<]/.test(o))return o}catch(e){}finally{clearTimeout(t)}
+  return null;
+}
+async function toEnglish(t){
+  if(!/[^\x00-\x7F]/.test(t))return t;
+  return (await ai(t,"Translate to English. Output only the translation."))||teFallback(t)||t;
+}
+async function enhance(raw){
+  const en=await toEnglish(raw);
+  const better=await ai(en,"Rewrite as one vivid scene description for a 2D cartoon background. Only environment details: objects, layout, colors, mood. No characters. Max 45 words. Output only the description.");
+  return {en, out:better||enhanceLocal(en), usedAI:!!better};
+}
+function finalPrompt(scene){
+  let p=scene+", "+($("stylebox").value.trim()||STYLE_DEFAULT);
+  if(LIGHTS[light])p+=", "+LIGHTS[light];
+  if($("depth").checked)p+=", clear foreground, midground and background layers, horizon in upper third, open flat ground area";
+  if($("empty").checked)p+=", empty scene, no characters, no people, no text, no letters, no watermark, no logo";
+  return p;
+}
+
+// ---------- providers: each returns a blob URL ----------
+async function fetchBlob(url,opt={},ms=120000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{
+    const r=await fetch(url,{...opt,signal:c.signal});
+    if(!r.ok){let m="";try{m=(await r.text()).slice(0,120)}catch(e){}throw new Error("HTTP "+r.status+" "+m)}
+    const b=await r.blob();
+    if(!b.type.startsWith("image/"))throw new Error("Not an image ("+b.type+")");
+    return URL.createObjectURL(b);
+  }catch(e){throw new Error(e.name==="AbortError"?"Timed out":e.message)}finally{clearTimeout(t)}
+}
+function loadImg(u,ms=90000){
+  return new Promise((ok,no)=>{
+    const im=new Image();const t=setTimeout(()=>{im.src="";no(new Error("Timed out"))},ms);
+    im.onload=()=>{clearTimeout(t);ok(u)};
+    im.onerror=()=>{clearTimeout(t);no(new Error("Image server did not return an image"))};
+    im.src=u;
+  });
+}
+const P={
+ async poll(p,w,h,seed){
+  const k=$("key").value.trim();
+  const u="https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width="+w+"&height="+h+"&seed="+seed+"&model=flux&nologo=true"+(k?"&token="+encodeURIComponent(k):"");
+  return loadImg(u);
+ },
+ async horde(p,w,h,seed,setMsg){
+  const H={"Content-Type":"application/json",apikey:"0000000000","Client-Agent":"bgstudio:2:user"};
+  const r=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers:H,body:JSON.stringify({prompt:p+" ### photo, realistic, text, watermark, people, blurry",params:{width:w,height:h,steps:25,n:1,seed:String(seed),cfg_scale:7,sampler_name:"k_euler_a"},nsfw:false,r2:true})});
+  const j=await r.json();if(!j.id)throw new Error("Horde: "+(j.message||r.status));
+  const t0=Date.now();
+  while(Date.now()-t0<300000){
+    await new Promise(s=>setTimeout(s,3000));
+    const c=await (await fetch("https://aihorde.net/api/v2/generate/check/"+j.id)).json();
+    setMsg("Queue position "+(c.queue_position??"?")+" · ~"+(c.wait_time??"?")+"s");
+    if(c.done)break; if(c.faulted)throw new Error("Horde faulted");
+  }
+  const s=await (await fetch("https://aihorde.net/api/v2/generate/status/"+j.id)).json();
+  const g=s.generations&&s.generations[0];if(!g)throw new Error("Horde timeout");
+  try{return await fetchBlob(g.img,{},60000)}catch(e){return g.img}
+ },
+ async hf(p,w,h,seed){
+  const k=$("key").value.trim();if(!k)throw new Error("Hugging Face needs a free token (huggingface.co/settings/tokens)");
+  return fetchBlob("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",{method:"POST",headers:{Authorization:"Bearer "+k,"Content-Type":"application/json"},body:JSON.stringify({inputs:p,parameters:{width:w,height:h,seed}})});
+ },
+ async custom(p,w,h,seed){
+  const t=$("custom").value.trim();if(!t)throw new Error("Enter a custom URL");
+  return loadImg(t.replace("{prompt}",encodeURIComponent(p)).replace("{w}",w).replace("{h}",h).replace("{seed}",seed));
+ }
+};
+async function make(it,setMsg){
+  const sel=$("prov").value,chain=sel==="auto"?["poll","horde"]:[sel];
+  let last;
+  for(const name of chain){
+    const [w,h]=name==="poll"||name==="custom"?[it.w,it.h]:[it.w2,it.h2];
+    try{setMsg("Engine: "+name+"…");return await P[name](it.full,w,h,it.seed,setMsg)}catch(e){last=name+": "+e.message}
+  }
+  throw new Error(last+(/fetch|Failed|network/i.test(last)?" - Internet blocked here. Open this file in Chrome or Safari (not inside Claude or WhatsApp preview), or upload it to your own hosting.":""));
+}
+
+// ---------- UI ----------
+function chips(id,obj,get,set){const b=$(id);Object.keys(obj).forEach(k=>{const e=document.createElement("button");e.type="button";e.className="chip";e.textContent=k;e.setAttribute("aria-pressed",k===get());e.onclick=()=>{set(k);[...b.children].forEach(c=>c.setAttribute("aria-pressed",c===e))};b.appendChild(e)})}
+chips("lights",LIGHTS,()=>light,v=>light=v);chips("sizes",SIZES,()=>size,v=>size=v);
+function lsGet(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+["prov","key","custom"].forEach(i=>{$(i).value=lsGet("bg2_"+i,$(i).value);$(i).onchange=()=>lsSet("bg2_"+i,$(i).value)});
+$("stylebox").value=lsGet("bg2_style",STYLE_DEFAULT);$("stylebox").onchange=()=>lsSet("bg2_style",$("stylebox").value);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2200)}
+
+$("enh").onclick=async()=>{
+  const raw=$("prompt").value.trim();if(!raw)return toast("Write a scene first");
+  $("enh").disabled=true;$("enh").textContent="Enhancing…";
+  const r=await enhance(raw);$("prompt").value=r.out;
+  toast(r.usedAI?"Enhanced with AI":"Enhanced (offline mode)");
+  $("enh").disabled=false;$("enh").textContent="✨ Enhance prompt";
+};
+
+fetch("https://aihorde.net/api/v2/status/heartbeat").catch(()=>{$("net").style.display="block"});
+let items=[],busy=false;
+function card(it){
+  const c=document.createElement("div");c.className="card";c.id="c"+it.id;
+  c.innerHTML=`<div class="pic load" style="aspect-ratio:${it.w}/${it.h}"><div class="ph">Waiting…</div></div><div class="meta"><p></p><div class="acts"><button class="pri" data-a="dl" disabled>Download</button><button data-a="var" disabled>Variation</button><button data-a="cp">Copy prompt</button><button data-a="rm">Delete</button></div></div>`;
+  c.querySelector("p").textContent=it.scene;$("grid").prepend(c);return c;
+}
+async function run(it,c){
+  const pic=c.querySelector(".pic"),ph=()=>pic.querySelector(".ph");
+  pic.className="pic load";pic.innerHTML='<div class="ph">Starting…</div>';
+  try{
+    it.src=await make(it,m=>{if(ph())ph().textContent=m});
+    c.querySelectorAll('[data-a=dl],[data-a=var]').forEach(b=>b.disabled=false);pic.className="pic";pic.innerHTML="";const im=new Image();im.src=it.src;im.alt=it.scene;
+    im.onclick=()=>{$("lb").querySelector("img").src=it.src;$("lb").classList.add("on")};pic.appendChild(im);
+  }catch(e){
+    pic.className="pic";pic.innerHTML='<div class="ph e"><div>Failed: '+String(e.message).replace(/</g,"&lt;")+'<br><br><button class="ghost" data-a="retry">Retry</button></div></div>';
+  }
+}
+async function generate(opt={}){
+  if(busy)return;const raw=(opt.scene??$("prompt").value).trim();
+  if(!raw)return toast("Write a scene first");
+  busy=true;$("go").disabled=true;$("status").textContent="Preparing prompt…";
+  let scene;
+  if($("auto").checked&&!opt.scene){const r=await enhance(raw);scene=r.out;$("prompt").value=scene}
+  else scene=opt.scene||await toEnglish(raw);
+  const [w,h,w2,h2]=SIZES[size],n=+$("count").value,s0=$("seed").value.trim(),base=s0?parseInt(s0,10):Math.floor(Math.random()*1e9);
+  const full=finalPrompt(scene),batch=[];
+  for(let i=0;i<n;i++){const it={id:Date.now()+"_"+i,scene,full,w,h,w2,h2,seed:opt.seed??base+i};items.push(it);batch.push([it,card(it)])}
+  $("es").style.display="none";
+  for(let i=0;i<batch.length;i++){$("status").textContent="Generating "+(i+1)+" of "+batch.length+"…";await run(...batch[i])}
+  $("status").textContent="Done";busy=false;$("go").disabled=false;
+}
+$("go").onclick=()=>generate();
+$("grid").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const c=b.closest(".card"),it=items.find(x=>"c"+x.id===c.id);if(!it)return;
+  const a=b.dataset.a;
+  if(a==="dl"){if(!it.src)return toast("Not ready");let u=it.src;if(!u.startsWith("blob:")){try{u=await fetchBlob(u,{},60000)}catch(x){window.open(it.src,"_blank");return toast("Long-press the image and save it")}}const l=document.createElement("a");l.href=u;l.download="background_"+it.seed+".png";document.body.appendChild(l);l.click();l.remove()}
+  if(a==="var"){generate({scene:it.scene,seed:Math.floor(Math.random()*1e9)})}
+  if(a==="cp"){try{await navigator.clipboard.writeText(it.full);toast("Copied")}catch(x){toast("Copy blocked")}}
+  if(a==="rm"){items=items.filter(x=>x!==it);c.remove();if(!items.length)$("es").style.display="block"}
+  if(a==="retry"){it.seed=Math.floor(Math.random()*1e9);it.full=it.full;run(it,c)}
+});
+$("clear").onclick=()=>{items=[];$("grid").innerHTML="";$("es").style.display="block"};
+$("lb").onclick=()=>$("lb").classList.remove("on");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("lb").classList.remove("on")});
+</script>
+</body>
+</html>
